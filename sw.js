@@ -1,5 +1,5 @@
-const CACHE_NAME = "rifa-navidena-v1";
-const ASSETS = ["./", "./index.html", "./manifest.json"];
+const CACHE_NAME = "rifa-navidena-v2";
+const ASSETS = ["./", "./index.html", "./app.js", "./manifest.json"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
