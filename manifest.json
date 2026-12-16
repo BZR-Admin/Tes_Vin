@@ -1,0 +1,23 @@
+{
+  "name": "Rifa Navideña - Gestor de Boletos",
+  "short_name": "Rifa Navideña",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#450a0a",
+  "theme_color": "#7f1d1d",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%237f1d1d'/%3E%3Crect x='10' y='10' width='172' height='172' rx='32' fill='none' stroke='%23fbbf24' stroke-width='8'/%3E%3Ctext x='96' y='125' font-size='96' text-anchor='middle'%3E🎄%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='100' fill='%237f1d1d'/%3E%3Crect x='24' y='24' width='464' height='464' rx='80' fill='none' stroke='%23fbbf24' stroke-width='18'/%3E%3Ctext x='256' y='330' font-size='250' text-anchor='middle'%3E🎄%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
