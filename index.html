@@ -1,209 +1,676 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <meta name="theme-color" content="#7f1d1d">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Rifa Navideña">
-    <title>Rifa Navideña - Control de Boletos y Sorteo</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#7f1d1d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Rifa Navideña" />
+  <title>Rifa Navideña - Gestor de Boletos</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%237f1d1d'/%3E%3Crect x='6' y='6' width='88' height='88' rx='18' fill='none' stroke='%23fbbf24' stroke-width='4'/%3E%3Ctext x='50' y='66' font-size='52' text-anchor='middle'%3E🎄%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --red-dark: #450a0a;
+      --red-main: #991b1b;
+      --red-bright: #dc2626;
+      --green-dark: #022c22;
+      --green-main: #064e3b;
+      --green-bright: #10b981;
+      --gold: #fbbf24;
+      --gold-dark: #d97706;
+      --cream: #fffbeb;
+      --text-dark: #1c1917;
+    }
 
-    <!-- Manifiesto PWA (se inicializa con data:application/manifest+json válido para Chrome Android) -->
-    <link id="pwaManifestLink" rel="manifest" href="manifest.json">
-    <link id="appleTouchIconLink" rel="apple-touch-icon">
-    <link id="faviconLink" rel="icon" type="image/png">
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Fuentes Google -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- Canvas Confetti -->
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(155deg, var(--red-dark) 0%, #5c1010 45%, var(--green-dark) 100%);
+      color: #ffffff;
+      min-height: 100vh;
+      padding-bottom: 40px;
+    }
 
-    <script>
-        if (typeof tailwind !== 'undefined') {
-            tailwind.config = {
-                theme: {
-                    extend: {
-                        fontFamily: {
-                            sans: ['Inter', 'sans-serif'],
-                            serif: ['Playfair Display', 'serif'],
-                        },
-                        colors: {
-                            xmas: {
-                                crimsonDeep: '#450a0a',
-                                crimson: '#7f1d1d',
-                                crimsonBright: '#991b1b',
-                                pineDeep: '#022c22',
-                                pine: '#064e3b',
-                                gold: '#fbbf24',
-                                goldDark: '#d97706',
-                                cream: '#fffbeb',
-                            }
-                        }
-                    }
-                }
-            };
-        }
-    </script>
+    /* Barra superior */
+    header {
+      background: linear-gradient(90deg, #7f1d1d, #064e3b);
+      border-bottom: 2px solid var(--gold);
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+    }
 
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background: radial-gradient(circle at top left, #7f1d1d 0%, #450a0a 38%, #064e3b 78%, #022c22 100%);
-            background-attachment: fixed;
-            min-height: 100vh;
-            -webkit-tap-highlight-color: transparent;
-        }
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
 
-        /* Scrollbar navideño */
-        ::-webkit-scrollbar {
-            width: 7px;
-            height: 7px;
-        }
-        ::-webkit-scrollbar-track {
-            background: rgba(2, 44, 34, 0.8);
-        }
-        ::-webkit-scrollbar-thumb {
-            background: linear-gradient(180deg, #fbbf24, #d97706);
-            border-radius: 4px;
-        }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
 
-        /* Paneles tipo pergamino claro de alto contraste */
-        .glass-panel {
-            background: rgba(255, 251, 235, 0.97);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(251, 191, 36, 0.55);
-        }
+    .brand h1 {
+      font-size: 1.25rem;
+      color: var(--gold);
+      letter-spacing: 0.3px;
+    }
 
-        /* Cabecera navideña fija */
-        .glass-header {
-            background: linear-gradient(90deg, rgba(69, 10, 10, 0.97) 0%, rgba(127, 29, 29, 0.95) 50%, rgba(6, 78, 59, 0.97) 100%);
-            backdrop-filter: blur(14px);
-            border-bottom: 2px solid rgba(251, 191, 36, 0.6);
-        }
+    .brand small {
+      display: block;
+      font-size: 0.75rem;
+      color: #fde68a;
+    }
 
-        /* Tarjetas de boletos */
-        .ticket-card {
-            transition: transform 0.14s ease, box-shadow 0.14s ease;
-            touch-action: manipulation;
-            user-select: none;
-        }
-        @media (hover: hover) {
-            .ticket-card:hover {
-                transform: translateY(-2px);
-            }
-        }
-        .ticket-card:active {
-            transform: scale(0.95);
-        }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
 
-        /* Botón dorado brillante */
-        .btn-gold {
-            background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
-            box-shadow: 0 4px 14px rgba(217, 119, 6, 0.45);
-        }
-        .btn-gold:hover {
-            background: linear-gradient(135deg, #fcd34d 0%, #b45309 100%);
-        }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 9px 13px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
 
-        /* Resplandor para ganador */
-        @keyframes gold-pulse {
-            0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.75), 0 0 28px rgba(251, 191, 36, 0.5); }
-            50% { box-shadow: 0 0 0 14px rgba(251, 191, 36, 0), 0 0 44px rgba(251, 191, 36, 0.75); }
-        }
-        .winner-glow {
-            animation: gold-pulse 2s infinite;
-        }
+    button:active {
+      transform: scale(0.96);
+    }
 
-        /* Bottom-sheet en móviles */
-        @keyframes slideUpMobile {
-            from { transform: translateY(100%); opacity: 0.7; }
-            to { transform: translateY(0); opacity: 1; }
-        }
-        @media (max-width: 639px) {
-            .mobile-sheet {
-                animation: slideUpMobile 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-            }
-        }
+    .btn-gold {
+      background: linear-gradient(180deg, #fde047, #f59e0b);
+      color: #450a0a;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.4);
+    }
 
-        /* Lienzo de nieve decorativa */
-        #snowCanvas {
-            position: fixed;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 5;
-        }
-    </style>
+    .btn-green {
+      background: var(--green-bright);
+      color: #022c22;
+    }
+
+    .btn-red {
+      background: var(--red-bright);
+      color: #ffffff;
+    }
+
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(251, 191, 36, 0.4);
+    }
+
+    /* Contenedor principal */
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Tarjetas de resumen */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-card span {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: #fde68a;
+      margin-bottom: 4px;
+    }
+
+    .stat-card strong {
+      font-size: 1.45rem;
+      color: #ffffff;
+    }
+
+    .stat-card.sold strong { color: #fca5a5; }
+    .stat-card.free strong { color: #6ee7b7; }
+
+    /* Barra de herramientas */
+    .toolbar {
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"], input[type="number"] {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 2px solid rgba(251, 191, 36, 0.4);
+      background: var(--cream);
+      color: var(--text-dark);
+      font-size: 0.95rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--gold);
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #e7e5e4;
+      padding: 7px 12px;
+      font-size: 0.8rem;
+    }
+
+    .tab-btn.active {
+      background: var(--gold);
+      color: #450a0a;
+    }
+
+    /* Cuadrícula de boletos */
+    .tickets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(98px, 1fr));
+      gap: 9px;
+    }
+
+    .ticket {
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      border: 2px solid transparent;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 74px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+      transition: transform 0.1s ease;
+    }
+
+    .ticket:active {
+      transform: scale(0.95);
+    }
+
+    .ticket.free {
+      background: var(--cream);
+      border-color: #10b981;
+      color: var(--green-main);
+    }
+
+    .ticket.sold {
+      background: linear-gradient(160deg, #b91c1c, #7f1d1d);
+      border-color: var(--gold);
+      color: #ffffff;
+    }
+
+    .ticket-num {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .ticket.sold .ticket-num {
+      color: var(--gold);
+    }
+
+    .ticket-name {
+      font-size: 0.74rem;
+      font-weight: 700;
+      margin-top: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 0 3px;
+    }
+
+    .ticket.free .ticket-name {
+      color: #059669;
+      font-weight: 600;
+    }
+
+    /* Modales */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: linear-gradient(180deg, #7f1d1d, #064e3b);
+      border: 2px solid var(--gold);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 420px;
+      padding: 20px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-box h2 {
+      color: var(--gold);
+      font-size: 1.2rem;
+      margin-bottom: 12px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      color: #fde68a;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    .winner-box {
+      background: rgba(0, 0, 0, 0.4);
+      border: 2px dashed var(--gold);
+      border-radius: 14px;
+      padding: 20px;
+      text-align: center;
+      margin: 12px 0;
+    }
+
+    .winner-num {
+      font-size: 2.6rem;
+      font-weight: 900;
+      color: var(--gold);
+    }
+
+    .winner-person {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+
+    .save-badge {
+      font-size: 0.75rem;
+      color: #6ee7b7;
+      background: rgba(6, 78, 59, 0.8);
+      padding: 4px 10px;
+      border-radius: 20px;
+      border: 1px solid #10b981;
+    }
+  </style>
 </head>
-<body class="text-slate-800 antialiased flex flex-col relative selection:bg-amber-300 selection:text-red-950">
+<body>
 
-    <!-- Nieve decorativa en segundo plano -->
-    <canvas id="snowCanvas"></canvas>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <span style="font-size: 1.8rem;">🎄</span>
+        <div>
+          <h1>Rifa Navideña</h1>
+          <small id="saveStatus">Guardado automático activo</small>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn-gold" id="btnInstall" style="display:none;">📲 Instalar App</button>
+        <button type="button" class="btn-gold" id="btnOpenDraw">🎁 Sortear</button>
+        <button type="button" class="btn-glass" id="btnOpenBulk">➕ Varios</button>
+        <button type="button" class="btn-glass" id="btnOpenConfig">⚙️ Rango</button>
+      </div>
+    </div>
+  </header>
 
-    <!-- Notificaciones flotantes -->
-    <div id="toastContainer" class="fixed top-20 sm:top-auto sm:bottom-5 right-4 left-4 sm:left-auto z-50 flex flex-col items-center sm:items-end gap-2 pointer-events-none"></div>
+  <main>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span>Total Boletos</span>
+        <strong id="statTotal">999</strong>
+      </div>
+      <div class="stat-card sold">
+        <span>Asignados</span>
+        <strong id="statSold">0</strong>
+      </div>
+      <div class="stat-card free">
+        <span>Disponibles</span>
+        <strong id="statFree">999</strong>
+      </div>
+    </div>
 
-    <!-- CABECERA NAVIDEÑA -->
-    <header class="glass-header sticky top-0 z-30 shadow-xl text-white">
-        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between py-3 gap-2.5">
-                
-                <!-- Título Editable e Indicador de Guardado -->
-                <div class="flex items-center justify-between gap-2.5 min-w-0">
-                    <div class="flex items-center gap-3 min-w-0 flex-1">
-                        <div class="bg-gradient-to-br from-[#fbbf24] to-[#d97706] text-[#450a0a] p-2 sm:p-2.5 rounded-2xl shadow-lg border border-amber-200 flex-shrink-0">
-                            <i data-lucide="gift" class="w-5 h-5 sm:w-6 sm:h-6 stroke-[2.3]"></i>
-                        </div>
-                        <div class="min-w-0 flex-1">
-                            <div class="flex items-center gap-1.5 group">
-                                <input type="text" id="raffleTitleInput" value="Rifa Navideña" 
-                                    class="font-serif text-lg sm:text-2xl font-black text-amber-100 bg-transparent border-b border-transparent hover:border-amber-400/60 focus:border-amber-400 focus:outline-none truncate w-full transition-colors drop-shadow"
-                                    title="Toca para cambiar el nombre de la rifa">
-                                <i data-lucide="pencil" class="w-3.5 h-3.5 text-amber-300/80 flex-shrink-0"></i>
-                            </div>
-                            <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] sm:text-xs text-amber-200/95 mt-0.5">
-                                <span id="rangeSubtitle" class="font-semibold">Boletos del 001 al 999</span>
-                                <span class="text-amber-400/50">•</span>
-                                <span id="autoSaveBadge" class="inline-flex items-center gap-1 text-emerald-300 font-semibold bg-black/35 px-2 py-0.5 rounded-full border border-emerald-400/35">
-                                    <i data-lucide="check-circle-2" class="w-3 h-3"></i>
-                                    <span id="autoSaveText">Guardado auto</span>
-                                </span>
-                            </div>
-                        </div>
-                    </div>
+    <div class="toolbar">
+      <div class="search-row">
+        <input type="text" id="searchInput" placeholder="🔍 Buscar por número (ej. 024) o nombre..." />
+      </div>
+      <div class="filter-row">
+        <div class="filter-tabs">
+          <button type="button" class="tab-btn active" data-filter="all">Todos</button>
+          <button type="button" class="tab-btn" data-filter="free">Libres</button>
+          <button type="button" class="tab-btn" data-filter="sold">Vendidos</button>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn-glass" id="btnExportCSV">📥 Excel/CSV</button>
+          <button type="button" class="btn-glass" id="btnBackupJSON">💾 Respaldo</button>
+        </div>
+      </div>
+    </div>
 
-                    <!-- Botón Instalar App (Móvil) -->
-                    <button onclick="triggerInstallPWA()" id="installAppBtnMobile" class="lg:hidden flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold btn-gold text-[#450a0a] border border-amber-100 flex-shrink-0 active:scale-95 transition-transform">
-                        <i data-lucide="smartphone" class="w-4 h-4"></i>
-                        <span>Instalar App</span>
-                    </button>
-                </div>
+    <div class="tickets-grid" id="ticketsGrid"></div>
+  </main>
 
-                <!-- Controles y Navegación -->
-                <div class="flex flex-wrap items-center justify-between sm:justify-start lg:justify-end gap-1.5 sm:gap-2">
-                    <!-- Pestañas -->
-                    <div class="flex items-center bg-black/40 p-1 rounded-xl border border-amber-400/30">
-                        <button onclick="switchTab('board')" id="tab-board" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-[#fbbf24] text-[#450a0a] shadow transition-all">
-                            <i data-lucide="layout-grid" class="w-4 h-4"></i>
-                            Boletos
-                        </button>
-                        <button onclick="switchTab('draw')" id="tab-draw" class="tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-amber-100 hover:bg-white/10 transition-all">
-                            <i data-lucide="trophy" class="w-4 h-4 text-[#fbbf24]"></i>
-                            Sorteo
-                        </button>
-                    </div>
+  <!-- Modal Asignar Individual -->
+  <div class="modal-backdrop" id="modalSingle">
+    <div class="modal-box">
+      <h2 id="modalSingleTitle">Boleto #001</h2>
+      <div class="form-group">
+        <label for="inputSingleName">Nombre del participante:</label>
+        <input type="text" id="inputSingleName" placeholder="Ej. Carlos Pérez" autocomplete="off" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-red" id="btnClearSingle">🗑️ Liberar</button>
+        <button type="button" class="btn-glass" id="btnCloseSingle">Cancelar</button>
+        <button type="button" class="btn-green" id="btnSaveSingle">✅ Guardar</button>
+      </div>
+    </div>
+  </div>
 
-                    <!-- Asignar Varios -->
-                    <button onclick="openModal('bulkModal')" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#064e3b] hover:bg-emerald-800 text-amber-100 border border-emerald-400/45 shadow-md transition-all">
-                        <i data-lucide="layers" class="w-4 h-4 text-[#fbbf24]"></i>
-                        <span>Asignar Varios</span>
+  <!-- Modal Asignar Varios -->
+  <div class="modal-backdrop" id="modalBulk">
+    <div class="modal-box">
+      <h2>➕ Asignar Varios Boletos</h2>
+      <div class="form-group">
+        <label for="inputBulkName">Nombre del participante:</label>
+        <input type="text" id="inputBulkName" placeholder="Ej. María Gómez" />
+      </div>
+      <div class="form-group">
+        <label for="inputBulkNumbers">Números separados por coma o guion (ej. 1, 5, 10-15):</label>
+        <input type="text" id="inputBulkNumbers" placeholder="Ej. 001, 002, 010-015" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-glass" id="btnCloseBulk">Cancelar</button>
+        <button type="button" class="btn-green" id="btnSaveBulk">✅ Asignar Todos</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Configuración de Rango -->
+  <div class="modal-backdrop" id="modalConfig">
+    <div class="modal-box">
+      <h2>⚙️ Configurar Rango de Rifa</h2>
+      <div class="form-group">
+        <label for="inputMinNum">Número inicial:</label>
+        <input type="number" id="inputMinNum" min="0" max="9999" value="1" />
+      </div>
+      <div class="form-group">
+        <label for="inputMaxNum">Número final:</label>
+        <input type="number" id="inputMaxNum" min="1" max="9999" value="999" />
+      </div>
+      <div class="form-group">
+        <label>Restaurar copia de seguridad (.json):</label>
+        <input type="file" id="inputRestoreJSON" accept=".json" style="color:#fff; font-size:0.8rem;" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-red" id="btnResetAll">⚠️ Borrar Todo</button>
+        <button type="button" class="btn-glass" id="btnCloseConfig">Cerrar</button>
+        <button type="button" class="btn-gold" id="btnSaveConfig">Aplicar Rango</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Sorteo -->
+  <div class="modal-backdrop" id="modalDraw">
+    <div class="modal-box">
+      <h2>🎁 Sorteo en Vivo</h2>
+      <p style="font-size:0.85rem; color:#fde68a;">El sorteo elige únicamente entre los boletos que ya tienen nombre asignado.</p>
+      <div class="winner-box">
+        <div class="winner-num" id="drawNumber">---</div>
+        <div class="winner-person" id="drawPerson">Listo para sortear</div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-glass" id="btnCloseDraw">Cerrar</button>
+        <button type="button" class="btn-gold" id="btnRunDraw">🎲 ¡Sacar Ganador!</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "rifa_navidena_data_v1";
+
+      let state = {
+        min: 1,
+        max: 999,
+        tickets: {}
+      };
+
+      let currentFilter = "all";
+      let selectedNumber = null;
+      let deferredPrompt = null;
+
+      // Cargar datos guardados
+      function loadData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object") {
+              state.min = Number(parsed.min) >= 0 ? Number(parsed.min) : 1;
+              state.max = Number(parsed.max) >= state.min ? Number(parsed.max) : 999;
+              state.tickets = parsed.tickets || {};
+            }
+          }
+        } catch (e) {
+          console.error("Error leyendo localStorage:", e);
+        }
+      }
+
+      // Guardar datos automáticamente
+      function saveData() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          const now = new Date();
+          const time = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+          document.getElementById("saveStatus").textContent = "✅ Guardado automáticamente (" + time + ")";
+        } catch (e) {
+          document.getElementById("saveStatus").textContent = "⚠️ No se pudo guardar en este navegador";
+        }
+      }
+
+      // Formatear número con ceros a la izquierda según el máximo
+      function formatTicket(num) {
+        const digits = Math.max(3, String(state.max).length);
+        return String(num).padStart(digits, "0");
+      }
+
+      // Renderizar boletos y estadísticas
+      function render() {
+        const grid = document.getElementById("ticketsGrid");
+        const query = document.getElementById("searchInput").value.trim().toLowerCase();
+
+        const total = state.max - state.min + 1;
+        let soldCount = 0;
+
+        for (let i = state.min; i <= state.max; i++) {
+          if (state.tickets[i]) soldCount++;
+        }
+
+        document.getElementById("statTotal").textContent = total;
+        document.getElementById("statSold").textContent = soldCount;
+        document.getElementById("statFree").textContent = total - soldCount;
+
+        const fragment = document.createDocumentFragment();
+
+        for (let i = state.min; i <= state.max; i++) {
+          const formatted = formatTicket(i);
+          const owner = state.tickets[i] || "";
+          const isSold = owner.length > 0;
+
+          if (currentFilter === "free" && isSold) continue;
+          if (currentFilter === "sold" && !isSold) continue;
+
+          if (query) {
+            const matchNum = formatted.includes(query) || String(i).includes(query);
+            const matchName = owner.toLowerCase().includes(query);
+            if (!matchNum && !matchName) continue;
+          }
+
+          const card = document.createElement("div");
+          card.className = "ticket " + (isSold ? "sold" : "free");
+          card.dataset.num = i;
+
+          const numEl = document.createElement("div");
+          numEl.className = "ticket-num";
+          numEl.textContent = formatted;
+
+          const nameEl = document.createElement("div");
+          nameEl.className = "ticket-name";
+          nameEl.textContent = isSold ? owner : "+ Disponible";
+
+          card.appendChild(numEl);
+          card.appendChild(nameEl);
+          fragment.appendChild(card);
+        }
+
+        grid.innerHTML = "";
+        grid.appendChild(fragment);
+      }
+
+      // Abrir modal individual al tocar cualquier boleto
+      document.getElementById("ticketsGrid").addEventListener("click", function (e) {
+        const card = e.target.closest(".ticket");
+        if (!card) return;
+        selectedNumber = Number(card.dataset.num);
+        const formatted = formatTicket(selectedNumber);
+        document.getElementById("modalSingleTitle").textContent = "🎟️ Boleto #" + formatted;
+        const input = document.getElementById("inputSingleName");
+        input.value = state.tickets[selectedNumber] || "";
+        document.getElementById("modalSingle").classList.add("open");
+        setTimeout(() => input.focus(), 50);
+      });
+
+      // Guardar boleto individual
+      function saveSingleTicket() {
+        if (selectedNumber === null) return;
+        const val = document.getElementById("inputSingleName").value.trim();
+        if (val) {
+          state.tickets[selectedNumber] = val;
+        } else {
+          delete state.tickets[selectedNumber];
+        }
+        saveData();
+        render();
+        document.getElementById("modalSingle").classList.remove("open");
+      }
+
+      document.getElementById("btnSaveSingle").addEventListener("click", saveSingleTicket);
+      document.getElementById("inputSingleName").addEventListener("keydown", function (e) {
+        if (e.key === "Enter") saveSingleTicket();
+      });
+
+      document.getElementById("btnClearSingle").addEventListener("click", function () {
+        if (selectedNumber === null) return;
+        delete state.tickets[selectedNumber];
+        saveData();
+        render();
+        document.getElementById("modalSingle").classList.remove("open");
+      });
+
+      document.getElementById("btnCloseSingle").addEventListener("click", function () {
+        document.getElementById("modalSingle").classList.remove("open");
+      });
+
+      // Filtros y búsqueda
+      document.getElementById("searchInput").addEventListener("input", render);
+
+      document.querySelectorAll(".tab-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          currentFilter = btn.dataset.filter;
+          render();
+        });
+      });
+
+      // Modal Asignar Varios
+      document.getElementById("btnOpenBulk").addEventListener("click", function () {
+        document.getElementById("inputBulkName").value = "";
+        document.getElementById("inputBulkNumbers").value = "";
+        document.getElementById("modalBulk").classList.add("open");
+      });
+
+      document.getElementById("btnCloseBulk").addEventListener("click", function () {
+        document.getElementById("modalBulk").classList.remove("open");
+      });
+
+      document.getElementById("btnSaveBulk").addEventListener("click", function () {
+        const name = document.getElementById("inputBulkName").value.trim();
+        const rawNums = document.getElementById("inputBios</span>
                     </button>
 
                     <!-- Instalar App (PC) -->
